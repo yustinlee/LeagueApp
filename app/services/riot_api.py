@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 API_KEY = os.getenv("RIOT_API_KEY")
+print(API_KEY)
 
 BASE_URL = "https://{region}.api.riotgames.com"
 
@@ -13,11 +14,11 @@ class RiotAPIError(Exception):
     pass
 
 
-def get_summoner(name: str, region: str = "na1") -> dict:
+def get_account(gameName: str, tagLine: str, region: str = "americas") -> dict:
     if not API_KEY:
         raise RiotAPIError("Missing RIOT_API_KEY in .env")
 
-    url = f"{BASE_URL.format(region=region)}/lol/summoner/v4/summoners/by-name/{name}"
+    url = f"{BASE_URL.format(region=region)}/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}"
     headers = {"X-Riot-Token": API_KEY}
 
     try:
@@ -27,19 +28,17 @@ def get_summoner(name: str, region: str = "na1") -> dict:
 
     if response.status_code == 200:
         data = response.json()
-
         return {
-            "name": data.get("name"),
-            "level": data.get("summonerLevel"),
-            "id": data.get("id"),
+            "gameName": data.get("gameName"),
+            "tagLine": data.get("tagLine"),
             "puuid": data.get("puuid"),
         }
 
     elif response.status_code == 404:
-        raise RiotAPIError("Summoner not found")
+        raise RiotAPIError("Account not found")
 
     elif response.status_code == 403:
-        raise RiotAPIError("Invalid API key")
+        raise RiotAPIError("Invalid API key OR wrong region")
 
     elif response.status_code == 429:
         raise RiotAPIError("Rate limit exceeded")
