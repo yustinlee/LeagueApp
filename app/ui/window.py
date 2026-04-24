@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel
 from PyQt6.QtCore import Qt
-from widgets.search_bar import SearchBar
+from app.ui.widgets.search_bar import SearchBar
 
 class MainWindow(QWidget):
     def __init__(self):
