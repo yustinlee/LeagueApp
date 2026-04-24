@@ -3,11 +3,15 @@ from PyQt6.QtWidgets import QApplication
 from app.ui.window import MainWindow
 from app.ui.styles import STYLE
 
-app = QApplication(sys.argv)
+def main():
+    app = QApplication(sys.argv)
 
-app.setStyleSheet(STYLE)
+    app.setStyleSheet(STYLE)
 
-window = MainWindow()
-window.show()
+    window = MainWindow()
+    window.show()
 
-app.exec()
+    sys.exit(app.exec())
+
+if __name__ == "__main__":
+    main()
