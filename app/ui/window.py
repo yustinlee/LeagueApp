@@ -26,14 +26,13 @@ class MainWindow(QWidget):
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet("font-size: 28px; font-weight: bold;")
 
-        subtitle = QLabel("Search and discover gaming profiles")
+        subtitle = QLabel("Search using Riot ID (Name#Tag)")
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         subtitle.setStyleSheet("color: #888888; font-size: 14px;")
 
         self.search = SearchBar()
         self.search.searchSubmitted.connect(self.handle_search)
 
-        # 🔥 Modern result card (instead of plain label)
         self.result_label = QLabel("")
         self.result_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.result_label.setStyleSheet("""
@@ -47,7 +46,6 @@ class MainWindow(QWidget):
         """)
         self.result_label.setFixedWidth(350)
 
-        # 🔥 Opacity effect for fade animation
         self.opacity_effect = QGraphicsOpacityEffect()
         self.result_label.setGraphicsEffect(self.opacity_effect)
         self.opacity_effect.setOpacity(0)
@@ -66,7 +64,6 @@ class MainWindow(QWidget):
         if self.worker and self.worker.isRunning():
             return
 
-        # 🔥 Split Riot ID
         if "#" not in query:
             self.result_label.setText("❌ Use format: Name#Tag")
             return
@@ -91,10 +88,9 @@ class MainWindow(QWidget):
             f"<b>{data['gameName']}#{data['tagLine']}</b><br><br>"
             f"PUUID: {data['puuid'][:20]}..."
         )
-
         self.result_label.setText(text)
         self.fade(0, 1)
-        
+
     def display_error(self, error: str):
         self.result_label.setText(f"❌ {error}")
         self.fade(0, 1)
@@ -102,7 +98,6 @@ class MainWindow(QWidget):
     def on_finished(self):
         self.search.setDisabled(False)
 
-    # 🔥 Animation helper
     def fade(self, start, end):
         self.anim = QPropertyAnimation(self.opacity_effect, b"opacity")
         self.anim.setDuration(300)

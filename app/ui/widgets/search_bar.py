@@ -8,11 +8,10 @@ class SearchBar(QLineEdit):
     def __init__(self):
         super().__init__()
 
-        self.setPlaceholderText("Search by username or platform...")
+        self.setPlaceholderText("Enter Riot ID (Name#Tag)...")
         self.setFixedWidth(400)
         self.setFixedHeight(40)
 
-        # Trigger search when Enter is pressed
         self.returnPressed.connect(self.emit_search)
 
     def emit_search(self):

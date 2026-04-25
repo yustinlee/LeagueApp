@@ -5,7 +5,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 API_KEY = os.getenv("RIOT_API_KEY")
-print(API_KEY)
+
+if API_KEY:
+    API_KEY = API_KEY.strip()
 
 BASE_URL = "https://{region}.api.riotgames.com"
 
@@ -38,7 +40,7 @@ def get_account(gameName: str, tagLine: str, region: str = "americas") -> dict:
         raise RiotAPIError("Account not found")
 
     elif response.status_code == 403:
-        raise RiotAPIError("Invalid API key OR wrong region")
+        raise RiotAPIError("Invalid API key or wrong region")
 
     elif response.status_code == 429:
         raise RiotAPIError("Rate limit exceeded")
