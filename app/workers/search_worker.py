@@ -1,6 +1,18 @@
 from PyQt6.QtCore import QThread, pyqtSignal
-from app.services.riot_api import get_account
-from app.services.database import get_player, save_player
+
+from app.services.riot_api import (
+    get_account,
+    get_match_ids,
+    get_match_details,
+    get_account_by_puuid
+)
+
+from app.services.database import (
+    save_player,
+    save_match,
+    match_exists,
+    player_exists
+)
 
 
 class SearchWorker(QThread):
@@ -14,15 +26,36 @@ class SearchWorker(QThread):
 
     def run(self):
         try:
-            cached = get_player(self.gameName, self.tagLine)
-            if cached:
-                self.resultReady.emit(cached)
-                return
+            account = get_account(self.gameName, self.tagLine)
+            save_player(account)
 
-            data = get_account(self.gameName, self.tagLine)
-            save_player(data)
+            puuid = account["puuid"]
 
-            self.resultReady.emit(data)
+            match_ids = get_match_ids(puuid, count=50)
+
+            for match_id in match_ids:
+
+                if match_exists(match_id):
+                    continue
+
+                print(f"Fetching new match: {match_id}")
+
+                match_data = get_match_details(match_id)
+                save_match(match_data, puuid)
+
+                # 🔥 ONLY fetch missing players (huge optimization)
+                for p in match_data["info"]["participants"]:
+                    puuid_other = p["puuid"]
+
+                    if not player_exists(puuid_other):
+                        try:
+                            acc = get_account_by_puuid(puuid_other)
+                            if acc:
+                                save_player(acc)
+                        except Exception:
+                            pass
+
+            self.resultReady.emit(account)
 
         except Exception as e:
             self.errorOccurred.emit(str(e))
